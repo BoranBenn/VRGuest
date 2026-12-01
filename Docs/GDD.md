@@ -71,6 +71,7 @@ Ahşabı kavra (elle veya lazerle çek)
   - **Vinç paletleri zaman yavaşlaması tetiklemez.**
   - Oyuncunun kafası ve elleri yavaşlamaz (VR takibi gerçek zamanlıdır).
   - Düşman hareketi ve mermileri yavaşlar.
+- **R9b (kullanıcı kararı, 2026-12-01):** Oyuncu kafasını/ellerini hareket ettirmiyorken dünya zamanı yavaş akar (`IDLE_TIME_SCALE`); hareket ettikçe normal hıza döner. Dalga zamanlamaları (ilk dalga, mola, doğma aralığı, telegraph) bundan ve R9'dan etkilenmez: gerçek zamanda sayılır. R9 yavaşlaması sürerken (tahta havada) hareket etmek hızı `SLOWMO_SCALE` üstüne çıkarmaz.
 
 ### Ahşap edinme
 - **R10.** Ortamdaki **bütün ahşap objeler** tutulabilir. Duvarlar ve tüm metal öğeler (raflar, variller, çatı makasları) sabit dekordur.
@@ -194,6 +195,7 @@ AirborneThrown / AirborneDropped ──(oyuncu ışınlandı)──▶ Destroyed
 | `REST_SPEED` | ~10 cm/sn | R3 |
 | `WALKABLE_NORMAL_Z` | ~0.7 | T1, T2 |
 | `SLOWMO_SCALE` | ~0.3 | R9 — test edilecek |
+| `IDLE_TIME_SCALE` | 0.15 | R9b — test edilecek |
 | `REACQUIRE_TIME` | **0.5 sn** | R19 — kullanıcı kararı |
 | `KNIFE_HOLD_TIME` | ~0.15 sn | R13 |
 | `BLINK_FADE_TIME` | 50–80 ms | Bölüm 7 |
@@ -229,7 +231,7 @@ AirborneThrown / AirborneDropped ──(oyuncu ışınlandı)──▶ Destroyed
 - Oyuncunun havadan düşmesi, düşüş suikastı (yerine: ilk yürünebilir yüzeye varış + ışınlanma suikastı).
 - Thumbstick ile yürüme / yapay lokomosyon.
 - Bakışla (gaze) hedefleme (yerine: yapışan lazer).
-- "Oyuncu hareket ettikçe zaman akar" mekaniği (yerine: tahta havadayken zaman yavaşlar).
+- ~~"Oyuncu hareket ettikçe zaman akar" mekaniği (yerine: tahta havadayken zaman yavaşlar).~~ **2026-12-01 kullanıcı kararıyla geri getirildi, bkz. R9b.**
 - Kıymıkların hasar vermesi veya hedeflenebilir olması.
 - Durgun/istiflenmiş objelere ışınlanma.
 - Raf tepelerinden otomatik aşağı blink (yerine: lazerle ahşap çekip ışınlanma).
