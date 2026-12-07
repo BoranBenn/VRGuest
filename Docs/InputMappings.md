@@ -25,17 +25,17 @@
 | IA_Shuriken_Right_Pressed / Released | OculusTouch_Right_A_Click, ValveIndex_Right_A_Click, PICO_Right_A_Click |
 | IA_Shuriken_Left_Pressed / Released | OculusTouch_Left_X_Click, ValveIndex_Left_A_Click, PICO_Left_X_Click |
 
-Not: Oculus B/Y şablonun `IA_Menu_Toggle_*` eylemine de bağlı; pawn'da o olaylar boş olduğu için çakışma yok. Vive için silah tuşu atanmadı. `IA_*` asset'leri lazer eylemlerinden kopyalandı (Pressed/Released tetikleri aynı).
+Not: Oculus B/Y şablonun `IA_Menu_Toggle_*` eylemine de bağlı; o olaylar aslında `ToggleMenu`'ya bağlıydı (menü açılıyordu) — 2026-12-07'de kesildi, bkz. §1e. Vive için silah tuşu atanmadı. `IA_*` asset'leri lazer eylemlerinden kopyalandı (Pressed/Released tetikleri aynı).
 
 ## 1c. Oyun girdileri — `IMC_Gameplay` (2026-11-28)
 
-`/Game/Input/IMC_Gameplay` (yeni; `IMC_Default`'a dokunulmadı). `BP_XRPawn.SetupGameplayInput` → `DesktopSetup`'ın başında, her modda (VR + masaüstü) priority 0 ile eklenir.
+`/Game/Input/IMC_Gameplay` (yeni; `IMC_Default`'a dokunulmadı). `BP_XRPawn.SetupGameplayInput` → `DesktopSetup`'ın başında, her modda (VR + masaüstü) priority 2 ile eklenir (2026-12-07'ye kadar 0).
 
 | Input Action | Tuşlar | Pawn |
 |---|---|---|
 | `/Game/Input/Actions/IA_TeleportLast_Pressed` (IA_Laser_Right_Pressed kopyası, Pressed tetiği) | OculusTouch / ValveIndex / PICO `_Left_` ve `_Right_Thumbstick_Click`, Vive `_Left_`/`_Right_Trackpad_Click` | EventGraph: Triggered → `TeleportToLastThrown` |
 
-Not: Index thumbstick click ayrıca `IA_Menu_Toggle_*`'a bağlı (pawn'da boş olay, çakışma yok). Masaüstündeki E hâlâ `DesktopTeleportKey` ile yoklanır (IMC'de değil).
+Not: Index thumbstick click ayrıca `IA_Menu_Toggle_*`'a bağlı; 2026-12-07'den beri `IMC_Gameplay` priority 2 ile önce işlenir ve tuşu tüketir (bkz. §1e). Masaüstündeki E hâlâ `DesktopTeleportKey` ile yoklanır (IMC'de değil).
 
 ## 1d. Oyuncu için tuş listesi (2026-11-28)
 
@@ -54,7 +54,21 @@ Not: Index thumbstick click ayrıca `IA_Menu_Toggle_*`'a bağlı (pawn'da boş o
 | Sağ thumbstick ileri/geri | Boş (eski thumbstick teleport kapalı) |
 | Fiziksel yürüme | Hareket (kafa duvara girerse ekran kararır) |
 
-**Masaüstü (VR başlığı yokken):** sol tık tut/fırlat (sağ el) · sağ tık lazer (sağ el) · E son kasaya ışınlan · Q sol elle tut/fırlat · R bıçak · F shuriken · V bıçak darbesi · WASD yürü (duvarlardan geçmez) · mouse bakış. Sol el lazeri masaüstünde yok.
+**Masaüstü (VR başlığı yokken):** sol tık tut/fırlat (sağ el) · sağ tık lazer (sağ el) · E son kasaya ışınlan · Q sol elle tut/fırlat · R bıçak · F shuriken · V bıçak darbesi · ~~WASD yürü~~ (2026-12-08 kapatıldı: `DesktopMoveSpeed` = 0; geri açmak için 300) · mouse bakış. Sol el lazeri masaüstünde yok.
+
+## 1e. VR girdi düzeltmeleri (2026-12-07)
+
+VR başlığıyla oynanınca bozulacak, masaüstünde görünmeyen dört sorun giderildi:
+
+| Sorun | Düzeltme |
+|---|---|
+| `IA_Menu_Toggle_{Left,Right}` → `ToggleMenu`'ya bağlıydı (dokümanda "boş" yazıyordu). Quest'te B/Y bıçağı alırken şablon menüsünü de açıyordu; Index thumbstick bas, Quest sol Menü de menü açıyordu. | EventGraph'ta iki olayın `Triggered → ToggleMenu` bağlantısı kesildi (olaylar ve `ToggleMenu` duruyor). |
+| `DefaultInput.ini` ile global eklenen `IMC_Menu` tetikleri (`IA_Menu_Interact_*`, tüketen) ve `IMC_Weapon_*` (Vive tetiği → `IA_Shoot_*`) `IMC_Default` ile aynı öncelikteydi → hangi IMC önce işlenirse tetiği o yiyordu; lazer hiç tetiklenmeyebilirdi. | İki IMC `DefaultMappingContexts`'ten çıkarıldı (hiçbir asset kullanmıyor; asset'ler duruyor). |
+| `IMC_Hands` (el animasyonu, tüketmeyen) `IMC_Default`'un tükettiği grip/tetik eksenlerini paylaşıyordu. | Öncelikler: `IMC_Hands` 3 → `IMC_Gameplay` 2 → `IMC_Default` 1 (yüksek önce işlenir; Hands tüketmediği için hepsine geçer). |
+| Index thumbstick bas: `IA_Menu_Toggle` (IMC_Default) ile `IA_TeleportLast_Pressed` (IMC_Gameplay) aynı öncelikte yarışıyordu. | `SetupGameplayInput` → `IMC_Gameplay` priority 0 → 2. |
+| BeginPlay kamerada `bUsePawnControlRotation = true` yapıyordu; VR'da bu HMD dönüşünü kontrol dönüşüyle ezebilir (mouse da kafayı çevirir). | Değer artık `NOT IsHeadMountedDisplayEnabled` (yalnız masaüstünde true). |
+
+Geri almak için: ini'ye eski 5 satırı (hepsi Priority=0) geri yaz, iki bağlantıyı yeniden kur, priority 0, pin'e `true`.
 
 ## 2. Geçici masaüstü test modu (eklenenler)
 
